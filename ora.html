@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Eternal Spring</title>
+<title>$PRING</title>
 <link rel="icon" href="https://raw.githubusercontent.com/lumnya/halfwayintoheaven/main/KISS.PNG" type="image/png">
 <style>
 html,
@@ -14,7 +14,7 @@ padding:0;
 }
 body{
 font-family:Times New Roman;
-color:#FF95CA;
+color:#F90C99;
 }
 img{
 width:560px;
@@ -30,7 +30,7 @@ width:330px;
 font-family:"Times New Roman", serif;
 font-size:18px;
 line-height:1.7;
-color:#FF95CA;
+color:#F90C99;
 }
 .big{
 position:absolute;
@@ -50,10 +50,10 @@ top:10px;
 font-family:"Times New Roman", serif;
 font-style:italic;
 font-size:20px;
-color:#FF95CA;
+color:#F90C99;
 }
 a{
-color:#FF95CA;
+color:#F90C99;
 text-decoration:none;
 }
 .hidden-link{
@@ -84,7 +84,7 @@ font-family:"Times New Roman", serif;
 font-style:italic;
 font-size:22px;
 letter-spacing:0.04em;
-color:#FF95CA;
+color:#F90C99;
 opacity:0.4;
 text-shadow:0 0 8px rgba(0,0,0,0.8);
 transform:translateY(-50%);
@@ -111,6 +111,36 @@ transform:translateY(-50%);
     font-size: 19px;
   }
 }
+#snow {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 50;
+  pointer-events: none;
+}
+html::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: #000;
+  z-index: 998;
+  pointer-events: none;
+  animation: fadeFromBlack 1.8s ease forwards;
+}
+
+@keyframes fadeFromBlack {
+  from { opacity: 1; }
+  to   { opacity: 0; visibility: hidden; }
+}
+#snow {
+  opacity: 0;
+  transition: opacity 1.5s ease;
+}
+
+#snow.on {
+  opacity: 1;
+}
 </style>
 </head>
 <body>
@@ -118,21 +148,21 @@ transform:translateY(-50%);
 Halfway Into Heaven
 </div>
 <img id="photo" src="https://raw.githubusercontent.com/lumnya/halfwayintoheaven/main/4.png">
-<div id="timeflash">Know how to make time stop?</div>
+<div id="timeflash">In Lilium the $NOW don’t stop</div>
 <div class="letter">
 "This birth is always happening."<br><br>
 
 Most people live by the seasons of circumstance.<br><br>
 
-But the person remembering has gotten <b>o</b>utside the <span class="songlink" id="river" data-href="">river</span> of living time.<br>
+But the person REMEMBERING has gotten <b>o</b>utside the <span class="songlink" id="river" data-href="">river</span> of living time.<br>
 They exist, but do not inhabit their existence.<br>
 It is said<br>:"They have lost contact with life."</b><br><br>
 
 <span style="font-size:26px;font-family:Arial,sans-serif;font-weight:900;">WHEN ARE YOU REALLY ALIVE?</span><br><br>
 
-now is dead;<br>
+now is dead<br>
 
-Spring is always happening<br><br><br>
+$PRING is always happening<br><br><br>
 
 
 </div>
@@ -246,5 +276,99 @@ Spring is always happening<br><br><br>
     });
   })();
 </script>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<script>
+(function () {
+  const PINK = "#FF95CA";
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const canvas = document.getElementById("snow");
+  const ctx = canvas.getContext("2d");
+  let width, height, flakes = [], sparkles = [], lastFrame = 0;
+
+  function resize() {
+    width = canvas.width = innerWidth;
+    height = canvas.height = innerHeight;
+    flakes = Array.from({ length: Math.min(130, Math.round(width / 9)) }, () => ({
+      x: Math.random() * width | 0,
+      y: Math.random() * height | 0,
+      size: [2, 2, 3, 4][Math.random() * 4 | 0],
+      speed: 1 + (Math.random() * 3 | 0),
+      color: Math.random() < .7 ? PINK : "#ffe3f2"
+    }));
+  }
+
+  function draw(time) {
+    if (time - lastFrame > 90 || reduceMotion) {
+      lastFrame = time;
+      ctx.clearRect(0, 0, width, height);
+
+      flakes.forEach(f => {
+        if (!reduceMotion) {
+          f.y += f.speed * 2;
+          f.x += Math.random() < .3 ? (Math.random() < .5 ? -2 : 2) : 0;
+          if (f.y > height) {
+            f.y = -4;
+            f.x = Math.random() * width | 0;
+          }
+        }
+        ctx.fillStyle = f.color;
+        ctx.fillRect(f.x, f.y, f.size, f.size);
+      });
+
+      sparkles = sparkles.filter(s => s.life > 0);
+      sparkles.forEach(s => {
+        s.life--;
+        s.y += 1;
+        ctx.fillStyle = s.color;
+        ctx.globalAlpha = s.life / 8;
+        ctx.fillRect(s.x - s.r, s.y, s.r * 2 + 2, 2);
+        ctx.fillRect(s.x, s.y - s.r, 2, s.r * 2 + 2);
+        ctx.globalAlpha = 1;
+      });
+    }
+    if (!reduceMotion) requestAnimationFrame(draw);
+  }
+
+  addEventListener("pointermove", e => {
+    if (reduceMotion) return;
+    for (let i = 0; i < 2; i++) {
+      sparkles.push({
+        x: e.clientX + (Math.random() * 16 - 8 | 0),
+        y: e.clientY + (Math.random() * 16 - 8 | 0),
+        r: 2 + (Math.random() * 3 | 0),
+        life: 8,
+        color: Math.random() < .6 ? PINK : "#fff"
+      });
+    }
+    if (sparkles.length > 90) sparkles.splice(0, sparkles.length - 90);
+  });
+
+  addEventListener("resize", () => {
+    resize();
+    if (reduceMotion) draw(0);
+  });
+
+  resize();
+  requestAnimationFrame(draw);
+
+  const snowKey = "snow_unlocked";
+
+  try {
+    if (localStorage.getItem(snowKey)) canvas.classList.add("on");
+  } catch (e) {}
+
+  let clicks = 0;
+  document.addEventListener("click", e => {
+    if (!e.target.closest("img")) return;
+    clicks++;
+    if (clicks === 2) {
+      canvas.classList.add("on");
+      try { localStorage.setItem(snowKey, "1"); } catch (e) {}
+    }
+  }, true);
+})();
+</script>
 </body>
 </html>
+
