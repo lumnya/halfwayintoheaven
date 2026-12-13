@@ -261,11 +261,13 @@ html::before {
 a:hover {
   text-decoration: underline;
 }
+body { transition: opacity 0.9s ease; }
+html.wait-video body { opacity: 0; }
 </style>
 </head>
 
 <body>
-<video class="bg-video" autoplay muted loop playsinline poster="1new.jpg">
+<video class="bg-video" autoplay muted loop playsinline webkit-playsinline preload="auto" disablepictureinpicture poster="1new.jpg">
   <source src="1new.mp4" type="video/mp4">
 </video>
 <div class="since" id="since"></div>
@@ -341,6 +343,25 @@ a:hover {
 
     setTimeout(show, 4000);
   })();
+</script>
+<script>
+(function () {
+  const root = document.documentElement;
+  const bg = document.querySelector(".bg-video");
+  const show = () => root.classList.remove("wait-video");
+  const play = () => bg.play().catch(show);
+
+  root.classList.add("wait-video");
+  bg.muted = true;
+  bg.addEventListener("playing", show, { once: true });
+  setTimeout(show, 5000);
+
+  if (!bg.paused && bg.readyState > 2) show(); else play();
+
+  document.addEventListener("touchstart", play, { passive: true });
+  document.addEventListener("click", play);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) play(); });
+})();
 </script>
 </body>
 </html>
