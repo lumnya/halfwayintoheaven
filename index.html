@@ -263,6 +263,11 @@ a:hover {
 }
 body { transition: opacity 0.9s ease; }
 html.wait-video body { opacity: 0; }
+.bg-video::-webkit-media-controls,
+.bg-video::-webkit-media-controls-start-playback-button {
+  display: none !important;
+  -webkit-appearance: none;
+}
 </style>
 </head>
 
